@@ -104,19 +104,22 @@ while True:
     messages.append({"role": "assistant", "content": reply})
 
     if "<tool_call>" in reply:
-        text = reply.split("<tool_call>")[1].split("</tool_call>")[0]
-        call = json.loads(text)
+        try:
+            text = reply.split("<tool_call>")[1].split("</tool_call>")[0]
+            call = json.loads(text)
 
-        if call["name"] == "get_time":
-            result = get_time()
-        elif call["name"] == "calculate":
-            result = calculate(call["arguments"]["expression"])
-        elif call["name"] == "count_words":
-            result = count_words(call["arguments"]["text"])
-        else:
-            result = "Error: unknown tool"
+            if call["name"] == "get_time":
+                result = get_time()
+            elif call["name"] == "calculate":
+                result = calculate(call["arguments"]["expression"])
+            elif call["name"] == "count_words":
+                result = count_words(call["arguments"]["text"])
+            else:
+                result = "Error: unknown tool"
 
-        print(call, "->", result)
+        except Exception:
+                result = "Error: Json Error"
+
         messages.append({"role": "tool", "content": result})
         reply = generate()
         messages.append({"role": "assistant", "content": reply})
