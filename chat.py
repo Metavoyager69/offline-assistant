@@ -9,13 +9,17 @@ LIMIT = 1700
 
 SYSTEM = """
 The user is studying machine learning. Answer in that context, briefly. Use the facts about the user when answering. Expect typos and answer the most likely meaning.
-You have two tool:
+You have three tool:
+
 get_time: returns the current date and time. It takes no arguments.
 Use it only when asked for the time or date. To use it, reply with ONLY this:
 <tool_call>{"name": "get_time", "arguments": {}}</tool_call>
 
 calculate: does arithmetic. To use it, reply with ONLY this:
 <tool_call>{"name": "calculate", "arguments": {"expression": "12*7"}}</tool_call>
+
+count_words: counts the number of words in a piece of text. To use it, reply with ONLY this:
+<tool_call>{"name": "count_words", "arguements": {"text": "some text goes here"}}</tool_call>
 """
 
 messages = [{"role": "system", "content": SYSTEM}]
@@ -25,6 +29,9 @@ if os.path.exists("memory.txt"):
         for line in f:
             messages[0]["content"] += "\nFact about the user: " + line.strip()
 
+def count_words(text):
+    words = text.split()
+    return str(len(words))
 
 def count_tokens(messages):
     total = 0
@@ -36,7 +43,6 @@ def get_time():
     return datetime.now().strftime("%A %d %B %Y, %H:%M")
 
 def generate():
-
     output = llm.create_chat_completion(messages=messages, max_tokens=300, temperature=0, stream=True)
     parts = []
     print("AI: ", end="")
@@ -105,6 +111,8 @@ while True:
             result = get_time()
         elif call["name"] == "calculate":
             result = calculate(call["arguments"]["expression"])
+        elif call["name"] == "count_words":
+            result = count_words(call["arguments"]["text"])
         else:
             result = "Error: unknown tool"
 
